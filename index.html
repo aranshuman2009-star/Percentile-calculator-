@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Independent JEE Main percentile estimator using 2024–2026 reference trends.">
+<title>JEE Percentile Calculator</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--line:#2a3855;--text:#edf3ff;--muted:#9cabc5;--accent:#8b9cff;--good:#42d6a4;--warn:#ffca72;--bad:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1b2850 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px}.brand{font-weight:900;letter-spacing:.08em;font-size:13px;color:#b8c4ff}.pill{font-size:11px;border:1px solid var(--line);padding:5px 9px;border-radius:30px;color:var(--good)}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.08;margin:12px 0 8px;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 12px}.lead{color:var(--muted);max-width:720px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(150deg,var(--panel),#111a2c);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 12px 35px #0002}.main{grid-column:span 7}.side{grid-column:span 5}.full{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin:0 0 6px}input,select,button{font:inherit}input,select{width:100%;background:#0c1426;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b9cff22}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:13px}.btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}button,.filebtn{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#10162b;font-weight:800;cursor:pointer}.secondary{background:#263653;color:var(--text);border:1px solid var(--line)}.small{font-size:12px;color:var(--muted)}
+.result{background:linear-gradient(135deg,#283761,#1a294b);border:1px solid #5265a0;border-radius:15px;padding:17px;margin-top:12px}.result .big{font-size:clamp(34px,7vw,52px);font-weight:900;letter-spacing:-.04em}.result .sub{color:#c4d0ef;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.stat{background:#0d172a;border:1px solid var(--line);border-radius:11px;padding:11px}.stat b{display:block;font-size:18px}.stat span{font-size:11px;color:var(--muted)}
+.notice{border-left:3px solid var(--warn);padding:9px 11px;background:#392c182e;color:#e9d5b1;border-radius:5px;font-size:12px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab{background:#18243a;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:9px}.tab.active{background:#344574;color:white;border-color:#7186d7}
+.hidden{display:none!important}.footer{color:var(--muted);font-size:12px;margin-top:20px}.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;font-size:11px;color:var(--muted)}
+@media(max-width:760px){.main,.side{grid-column:1/-1}.wrap{padding:16px 12px 36px}.card{padding:14px}.stats{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:420px){.fields{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">JEE ANALYTICS / STANDALONE TOOL</div><span class="pill">OFFLINE READY</span></div>
+  <h1>JEE Main Percentile<br>Calculator</h1>
+  <p class="lead">Estimate your percentile from marks using 2024, 2025 and 2026 reference trends. Compare years, account for an easier or tougher shift, and calculate the marks needed for a target percentile.</p>
+
+  <div class="grid">
+    <section class="card main">
+      <div class="tabs">
+        <button class="tab active" data-tab="marks">Marks → Percentile</button>
+        <button class="tab" data-tab="target">Target → Marks</button>
+      </div>
+      <div id="marksPanel">
+        <h2>Calculate your estimated percentile</h2>
+        <div class="fields">
+          <div class="field"><label for="marks">Your raw marks (out of 300)</label><input id="marks" type="number" min="0" max="300" step="0.25" placeholder="e.g. 165"></div>
+          <div class="field"><label for="year">Reference year</label><select id="year"><option value="combined">Combined 2024–2026 trend</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div>
+          <div class="field"><label for="difficulty">Shift difficulty</label><select id="difficulty"><option value="normal">Normal / unsure</option><option value="hard">Harder shift</option><option value="easy">Easier shift</option></select></div>
+          <div class="field"><label for="adjust">Difficulty adjustment (equivalent marks)</label><input id="adjust" type="number" min="-30" max="30" step="1" value="5"></div>
+        </div>
+        <p class="small">Harder shift adds the adjustment to your effective marks; easier shift subtracts it. You can edit this estimate. Normal shift uses zero adjustment.</p>
+        <div class="btns"><button id="calculate">Calculate percentile</button><button class="secondary" id="reset">Reset</button></div>
+        <div id="markResult" class="result hidden" aria-live="polite"></div>
+      </div>
+      <div id="targetPanel" class="hidden">
+        <h2>Find marks needed for a target percentile</h2>
+        <div class="fields">
+          <div class="field"><label for="target">Target percentile</label><input id="target" type="number" min="0" max="100" step=".001" value="99"></div>
+          <div class="field"><label for="targetYear">Reference year</label><select id="targetYear"><option value="combined">Combined 2024–2026 trend</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div>
+          <div class="field"><label for="targetDifficulty">Shift difficulty</label><select id="targetDifficulty"><option value="normal">Normal / unsure</option><option value="hard">Harder shift</option><option value="easy">Easier shift</option></select></div>
+          <div class="field"><label for="targetAdjust">Difficulty adjustment (equivalent marks)</label><input id="targetAdjust" type="number" min="-30" max="30" step="1" value="5"></div>
+        </div>
+        <p class="small">This reverses the same reference curve to estimate raw marks for your selected shift assumption.</p>
+        <div class="btns"><button id="targetCalculate">Calculate required marks</button></div>
+        <div id="targetResult" class="result hidden" aria-live="polite"></div>
+      </div>
+      <div class="notice">Important: NTA calculates percentile separately for each shift. This tool uses indicative historical marks-versus-percentile reference points, not official NTA conversion data. It cannot know the actual difficulty normalization of your shift.</div>
+    </section>
+
+    <aside class="card side">
+      <h2>Three-year reference data</h2>
+      <p class="small">Indicative marks at selected percentile anchors. Values are trend estimates, not official NTA guarantees.</p>
+      <div style="overflow:auto">
+        <table><thead><tr><th>Percentile</th><th>2024</th><th>2025</th><th>2026</th></tr></thead><tbody id="dataTable"></tbody></table>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>3 years</b><span>2024–2026</span></div>
+        <div class="stat"><b>300</b><span>Maximum marks</span></div>
+        <div class="stat"><b>4 / -1</b><span>Typical marking</span></div>
+      </div>
+    </aside>
+
+    <section class="card full">
+      <h2>Data tools & requirements</h2>
+      <div class="grid">
+        <div class="field" style="grid-column:span 6"><label>Import your own shift-wise CSV</label><input type="file" id="csvFile" accept=".csv,text/csv"><p class="small">Required columns: year, marks, percentile. Optional: shift, difficulty, source. Imported points are added to the reference dataset on this device.</p></div>
+        <div class="field" style="grid-column:span 6"><label>Export / restore</label><div class="btns"><button class="secondary" id="template">Download CSV template</button><button class="secondary" id="export">Export all data</button><button class="secondary" id="clear">Clear imported data</button></div></div>
+      </div>
+      <p class="small" id="importStatus" aria-live="polite">No custom CSV imported.</p>
+      <div class="notice">Best accuracy requires actual shift-wise marks-versus-percentile observations. If you import reliable shift-specific data, it can provide a more relevant estimate than the broad year-level trend.</div>
+    </section>
+  </div>
+  <p class="footer">JEE Main Percentile Calculator · Independent offline web app · Reference estimates can differ from actual NTA results.</p>
+</div>
+<script>
+const BASE={
+ "2024":[[90,77],[95,104],[97,128],[98,148],[99,170],[99.5,189],[99.9,219]],
+ "2025":[[90,81],[95,119],[97,141],[98,160],[99,180],[99.5,190],[99.9,222]],
+ "2026":[[90,79],[95,110],[97,130],[98,144],[99,167],[99.5,188],[99.9,230]]
+};
+const $=id=>document.getElementById(id);
+let imported=[];
+function combined(){let ps=[90,95,97,98,99,99.5,99.9];return ps.map((p,i)=>[p,Math.round((BASE["2024"][i][1]+BASE["2025"][i][1]+BASE["2026"][i][1])/3)]);}
+function rowsFor(y){return y==="combined"?combined():BASE[y].slice();}
+function interpolate(x,pts,xIndex=0,yIndex=1){
+ pts=pts.slice().sort((a,b)=>a[xIndex]-b[xIndex]);
+ if(x<=pts[0][xIndex]){let [x1,y1]=pts[0],[x2,y2]=pts[1];return y1+(x-x1)*(y2-y1)/(x2-x1);}
+ for(let i=1;i<pts.length;i++){if(x<=pts[i][xIndex]){let a=pts[i-1],b=pts[i];return a[yIndex]+(x-a[xIndex])*(b[yIndex]-a[yIndex])/(b[xIndex]-a[xIndex]);}}
+ let a=pts.at(-2),b=pts.at(-1);return b[yIndex]+(x-b[xIndex])*(b[yIndex]-a[yIndex])/(b[xIndex]-a[xIndex]);
+}
+function allPoints(y){let p=rowsFor(y);if(imported.length){const extra=imported.filter(r=>y==="combined"||String(r.year)===String(y)).map(r=>[r.percentile,r.marks]);p=p.concat(extra);p.sort((a,b)=>a[0]-b[0]);}return p;}
+function fmt(n,d=3){return Number(n).toFixed(d);}
+function show(el,html){el.innerHTML=html;el.classList.remove("hidden");}
+function calcMarks(){
+ const m=Number($("marks").value),y=$("year").value,d=$("difficulty").value,a=Math.abs(Number($("adjust").value)||0);
+ if(!Number.isFinite(m)||m<0||m>300){show($("markResult"),"Enter marks between 0 and 300.");return;}
+ const delta=d==="hard"?a:d==="easy"?-a:0,eff=m+delta,p=interpolate(eff,allPoints(y),1,0);
+ show($("markResult"),`<div class="sub">Estimated percentile · ${y==="combined"?"2024–2026":y} trend</div><div class="big">${fmt(Math.max(0,Math.min(100,p)))} <span style="font-size:18px">%ile</span></div><div class="sub">Raw marks: ${m} · Effective reference marks: ${eff.toFixed(1)} · Shift: ${d}</div><div class="stats"><div class="stat"><b>${Math.max(0,Math.min(100,p)).toFixed(2)}</b><span>Estimated percentile</span></div><div class="stat"><b>${delta>=0?"+":""}${delta}</b><span>Marks adjustment</span></div><div class="stat"><b>${y==="combined"?"3 years":y}</b><span>Reference</span></div></div>`);
+}
+function calcTarget(){
+ const t=Number($("target").value),y=$("targetYear").value,d=$("targetDifficulty").value,a=Math.abs(Number($("targetAdjust").value)||0);
+ if(!Number.isFinite(t)||t<90||t>99.9){show($("targetResult"),"For this reference dataset, enter a target from 90 to 99.9 percentile.");return;}
+ const eff=interpolate(t,allPoints(y),0,1),delta=d==="hard"?a:d==="easy"?-a:0,raw=eff-delta;
+ show($("targetResult"),`<div class="sub">Estimated raw marks needed · ${y==="combined"?"2024–2026":y} trend</div><div class="big">${fmt(Math.max(0,Math.min(300,raw)),1)} <span style="font-size:18px">/ 300</span></div><div class="sub">Target: ${t} percentile · Shift: ${d} · Effective reference marks: ${eff.toFixed(1)}</div>`);
+}
+function renderTable(){let ps=[90,95,97,98,99,99.5,99.9];$("dataTable").innerHTML=ps.map((p,i)=>`<tr><td>${p}%</td><td>${BASE["2024"][i][1]}</td><td>${BASE["2025"][i][1]}</td><td>${BASE["2026"][i][1]}</td></tr>`).join("");}
+function setAdjust(src,dst){let d=$(src).value;$(dst).value=d==="normal"?0:5;}
+$("difficulty").addEventListener("change",()=>setAdjust("difficulty","adjust"));
+$("targetDifficulty").addEventListener("change",()=>setAdjust("targetDifficulty","targetAdjust"));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));$("marksPanel").classList.toggle("hidden",b.dataset.tab!=="marks");$("targetPanel").classList.toggle("hidden",b.dataset.tab!=="target");}));
+$("calculate").onclick=calcMarks;$("targetCalculate").onclick=calcTarget;
+$("reset").onclick=()=>{$("marks").value="";$("difficulty").value="normal";$("adjust").value=5;$("markResult").classList.add("hidden");};
+function download(name,content,type="text/csv"){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+$("template").onclick=()=>download("jee_percentile_template.csv","year,marks,percentile,shift,difficulty,source\n2026,165,99.0,January Shift 1,normal,source name\n");
+$("export").onclick=()=>{let lines=["year,marks,percentile,shift,difficulty,source"];for(let y of ["2024","2025","2026"])for(let [p,m] of BASE[y])lines.push(`${y},${m},${p},,,built-in indicative reference`);for(let r of imported)lines.push([r.year,r.marks,r.percentile,r.shift||"",r.difficulty||"",r.source||""].join(","));download("jee_percentile_data_export.csv",lines.join("\n"));};
+$("clear").onclick=()=>{imported=[];localStorage.removeItem("jee_pct_imported");$("importStatus").textContent="Imported data cleared. Built-in reference data remains.";};
+$("csvFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let lines=(await f.text()).trim().split(/\r?\n/),head=lines.shift().split(",").map(x=>x.trim().toLowerCase()),idx=k=>head.indexOf(k);if(idx("year")<0||idx("marks")<0||idx("percentile")<0)throw Error("CSV needs year, marks and percentile columns.");let parsed=lines.map(line=>{let c=line.split(",");return {year:c[idx("year")]||"",marks:Number(c[idx("marks")]),percentile:Number(c[idx("percentile")]),shift:c[idx("shift")]>=0?c[idx("shift")]:"",difficulty:c[idx("difficulty")]>=0?c[idx("difficulty")]:"",source:c[idx("source")]>=0?c[idx("source")]:""};}).filter(r=>["2024","2025","2026"].includes(String(r.year))&&Number.isFinite(r.marks)&&r.marks>=0&&r.marks<=300&&Number.isFinite(r.percentile)&&r.percentile>=0&&r.percentile<=100);if(!parsed.length)throw Error("No valid rows found. Check year, marks and percentile values.");imported=imported.concat(parsed);localStorage.setItem("jee_pct_imported",JSON.stringify(imported));$("importStatus").textContent=`Imported ${parsed.length} valid rows. Custom rows are stored on this device.`;}catch(err){$("importStatus").textContent="Import error: "+err.message;}e.target.value="";};
+try{imported=JSON.parse(localStorage.getItem("jee_pct_imported")||"[]");}catch(e){imported=[];}
+renderTable();
+</script>
+</body></html>
